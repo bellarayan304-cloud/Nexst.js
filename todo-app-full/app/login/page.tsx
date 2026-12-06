@@ -1,0 +1,38 @@
+ "use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { authClient } from "@/lib/auth-client";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setError(""); setBusy(true);
+    const result = await authClient.signIn.email({ email, password });
+    setBusy(false);
+    if (result.error) setError(result.error.message || "Login failed.");
+    else router.push("/dashboard");
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
+      <form onSubmit={handleSubmit} className="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+        <h1 className="text-3xl font-bold">Welcome back</h1>
+        <p className="mt-2 text-slate-600">Sign in to continue to your tasks.</p>
+        {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        <label htmlFor="email" className="mt-6 block text-sm font-medium">Email</label>
+        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3" />
+        <label htmlFor="password" className="mt-4 block text-sm font-medium">Password</label>
+        <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-3" />
+        <button disabled={busy} className="mt-6 w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-50">{busy ? "Signing in..." : "Login"}</button>
+        <p className="mt-6 text-center text-sm text-slate-600">No account? <Link href="/register" className="font-semibold text-blue-600">Register</Link></p>
+      </form>
+    </main>
+  );
+}
